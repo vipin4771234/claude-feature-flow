@@ -1,0 +1,27 @@
+# Local kind cluster only. Images are loaded with `kind load docker-image`, so
+# they are never pulled from a registry. Includes a throwaway database with no
+# password and no persistent storage: data is lost when the pod restarts.
+
+components:
+  api:
+    image: { repository: __APP_NAME__-api, tag: local, pullPolicy: Never }
+    replicas: 1
+    env:
+      __DB_ENV_VAR__: "mongodb://{{ .Release.Name }}-db:27017/__DB_NAME__"
+  web:
+    image: { repository: __APP_NAME__-web, tag: local, pullPolicy: Never }
+    replicas: 1
+  db:
+    image:
+      { repository: mongo, tag: "__MONGO_MAJOR__", pullPolicy: IfNotPresent }
+    replicas: 1
+    port: 27017
+    healthPath: "" # no HTTP probe; TCP probe is used
+    hardened: false # the mongo image starts as root, then drops to its own user
+    resources:
+      requests: { cpu: 50m, memory: 128Mi }
+      limits: { memory: 512Mi }
+
+# Locally the app is reached with kubectl port-forward; no ingress controller.
+ingress:
+  enabled: false

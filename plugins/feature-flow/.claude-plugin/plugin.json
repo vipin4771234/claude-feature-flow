@@ -1,7 +1,7 @@
 {
   "name": "feature-flow",
-  "description": "From feature request to pull requests with Claude Code: a spec page in Confluence, Jira tickets from the approved spec, then each ticket through design, build, tests, manual check, diagrams, pull request and ticket update, driven by a per-project Automation profile in CLAUDE.md.",
-  "version": "0.5.0",
+  "description": "From feature request to pull requests with Claude Code: a spec page in Confluence, Jira tickets from the approved spec, each ticket through design, build, tests, manual check, diagrams, pull request and ticket update, plus setup checks, CI, Docker, a Helm chart proven on a local Kubernetes cluster, failure investigation and run reports, driven by a per-project Automation profile in CLAUDE.md.",
+  "version": "0.6.0",
   "author": {
     "name": "Claude automation PoC team"
   },
@@ -12,6 +12,10 @@
     "workflow",
     "pull-request",
     "automation",
-    "feature"
+    "feature",
+    "ci",
+    "docker",
+    "kubernetes",
+    "helm"
   ]
 }

@@ -1,0 +1,50 @@
+# Shared settings for every environment. Environment files (values-local.yaml,
+# values-staging.yaml, values-prod.yaml) override only what differs.
+# Never put secret values here: reference a Kubernetes Secret by name instead.
+
+imagePullSecrets: []
+
+# One entry per service. The chart makes a Deployment and a Service for each.
+components:
+  api:
+    image:
+      {
+        repository: __REGISTRY__/__APP_NAME__-api,
+        tag: latest,
+        pullPolicy: IfNotPresent,
+      }
+    replicas: 2
+    port: __API_PORT__
+    healthPath: __HEALTH_PATH__ # readiness and liveness probe
+    env:
+      HOST: "0.0.0.0"
+      PORT: "__API_PORT__"
+    # Settings from a Secret (created by the platform team or External Secrets):
+    envFromSecret: "" # e.g. __APP_NAME__-api-secrets, holding __DB_ENV_VAR__
+    resources:
+      requests: { cpu: 100m, memory: 128Mi }
+      limits: { memory: 256Mi }
+
+  web:
+    image:
+      {
+        repository: __REGISTRY__/__APP_NAME__-web,
+        tag: latest,
+        pullPolicy: IfNotPresent,
+      }
+    replicas: 2
+    port: 8080
+    healthPath: /
+    env:
+      API_UPSTREAM: "http://{{ .Release.Name }}-api:__API_PORT__"
+    resources:
+      requests: { cpu: 50m, memory: 64Mi }
+      limits: { memory: 128Mi }
+
+# Public entry point. Routes everything to the web component, which forwards /api.
+ingress:
+  enabled: true
+  className: nginx
+  host: "" # empty = any host (local); set a real domain for staging/prod
+  component: web
+  tls: [] # e.g. [{ secretName: __APP_NAME__-tls, hosts: [app.example.com] }]

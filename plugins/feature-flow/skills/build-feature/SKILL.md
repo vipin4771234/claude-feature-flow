@@ -22,6 +22,10 @@ local URL to check by hand, the diagrams folder and the run-logs folder.
   first. Do not guess commands.
 - If the ticket key does not match the profile's project key, stop and ask.
 - Also follow every other rule in `CLAUDE.md`. Project rules win over this skill.
+- Run the doctor quick check (`node <doctor skill dir>/doctor.mjs --json`) and
+  stop with a short list if anything this run needs fails: write access with
+  the active GitHub account, the profile, the tracker connector, and Docker,
+  kubectl, helm and kind when the project has a Helm chart.
 - The machine may run Windows, macOS or Linux. Use the profile's commands as
   written; if one fails only because of the shell (for example bash syntax in
   PowerShell), run the equivalent for this shell and suggest fixing the profile.
@@ -69,6 +73,11 @@ naming, for example `feature/<KEY>-<slug>`. Never commit to the base branch.
   each validation error, not found, permission and dependency-down cases.
 - Keep the change to what the ticket asks. Note anything else you notice as a
   follow-up instead of doing it.
+- **Keep the infrastructure in step**, in this same branch: if the feature adds
+  or renames an environment variable, port, health path, service or dependency,
+  update the Dockerfiles and compose file, the Helm chart (values, Secret names
+  in `envFromSecret`) and the CI workflow to match. A new secret gets a name
+  only; list it in the PR for the platform team to create.
 
 ## 5. Verify
 
@@ -78,7 +87,14 @@ branch too, report it rather than hiding it.
 
 Then start the app with the profile's run command and check each acceptance
 criterion by hand in the running app, including a full reload where data must
-persist. For each criterion record one of: automated test, checked by hand, both,
+persist.
+
+If the profile has a **Local deploy** (a Helm chart and kind cluster), also
+build the images, load them into the local cluster and upgrade the release with
+the profile's commands, wait for every pod to be ready, and repeat the main
+acceptance checks against the app there (through `kubectl port-forward`). This
+proves the change works as a container on Kubernetes, not only on the dev
+server. Only use the local `kind-<app>` context. For each criterion record one of: automated test, checked by hand, both,
 or **not checked** (say why). Never claim a check that did not run.
 
 ## 6. Update diagrams
@@ -112,6 +128,19 @@ If a baseline diagram is missing, say so and suggest running
   [`templates/pr-body.md`](templates/pr-body.md), with the acceptance-criteria
   table and real test numbers.
 
+## 7b. Follow the pull request until it is ready
+
+If the repository has CI, wait for the checks (`gh pr checks <n> --watch`).
+
+- A check fails because of this change: read the log (`gh run view --log-failed`),
+  fix it, push, and wait again. Use the steps in `/feature-flow:investigate`.
+- A check fails on the base branch too: say so in the PR; do not hide it.
+- Review comments arrive while you are still in the session: answer each one,
+  push fixes for the ones you agree with, and explain the ones you do not.
+  Never resolve a reviewer's thread for them.
+
+Update the PR's test table with the CI result.
+
 ## 8. Update the ticket
 
 Comment on the ticket with [`templates/ticket-comment.md`](templates/ticket-comment.md):
@@ -120,14 +149,17 @@ PR link, branch, test results, and any criterion not checked.
 ## 9. Hand over
 
 Stop here. **Never merge the pull request** and never move the ticket to Done
-before a person merges it. Tell the user what is ready to review and what was not
-verified.
+before a person merges it. Tell the user what is ready to review, what CI says,
+and what was not verified.
 
-## 10. After the merge (when the user says it is merged)
+## 10. After the merge
 
-Move the ticket to Done and add the run log from
+When the user says it is merged, or `gh pr view <n> --json state` shows
+`MERGED`: move the ticket to Done and add the run log from
 [`templates/run-log.md`](templates/run-log.md) to the profile's run-logs folder,
-in a small docs PR. In the same PR set the feature's `ticketStatus` to `Done` in
+in a small docs PR. Record in the run log how long the run took and, if the
+session shows it, its token use or cost, so `/feature-flow:report` can compare
+runs. In the same PR set the feature's `ticketStatus` to `Done` in
 `features.json` and run the `Diagrams build` command.
 
 ## Diagrams with Archify

@@ -9,6 +9,8 @@
 | Pull request | #<number>, merged by <person>                                          |
 | Code size    | <files> files, +<added> / −<removed> lines (excluding generated files) |
 | Diagrams     | Which diagrams changed                                                 |
+| CI           | Green on first run? Failures and fixes                                 |
+| Cost         | Tokens or money for the run, if known                                  |
 
 ## Timeline
 

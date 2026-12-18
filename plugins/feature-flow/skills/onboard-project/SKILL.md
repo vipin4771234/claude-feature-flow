@@ -155,5 +155,8 @@ Show a checklist with what is ready and what is missing:
 - [ ] archify plugin installed; baseline diagrams created (or `Diagrams: none`)
 - [ ] Profile commands work in PowerShell and bash; `.claude/settings.json` offers the plugins
 
-Recommend fixing missing tests and CI before the first `/feature-flow:build-feature`
-run. Commit the profile and the diagrams on one branch and open a pull request.
+Start the report with `/feature-flow:doctor` (machine and access), and for each
+gap name the command that fills it: `/feature-flow:add-ci` (CI and security
+scans), `/feature-flow:containerize` (Docker), `/feature-flow:add-k8s` (Helm
+chart and local Kubernetes). Recommend fixing missing tests and CI before the
+first `/feature-flow:build-feature` run. Commit the profile and the diagrams on one branch and open a pull request.

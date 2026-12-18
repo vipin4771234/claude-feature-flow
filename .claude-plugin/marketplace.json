@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "feature-flow",
-      "description": "Feature request to pull requests with Claude Code: /feature-flow:onboard-project sets up a repository, /feature-flow:write-spec writes a Confluence spec, /feature-flow:create-tickets makes Jira tickets from it, /feature-flow:build-feature <KEY> builds one ticket.",
+      "description": "Feature request to pull requests with Claude Code: onboard-project, write-spec, create-tickets and build-feature, plus doctor, add-ci, containerize, add-k8s (local Kubernetes), investigate and report.",
       "source": "./plugins/feature-flow",
       "category": "development"
     },

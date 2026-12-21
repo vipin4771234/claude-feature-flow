@@ -68,6 +68,32 @@ cite existing code by name (see "Diagrams with Archify" below). Build and show i
 from `flowdiagram.html`. Wait for the user's OK on the design before writing code, unless
 the profile says `Design approval: skip`.
 
+**Process check (projects without Temporal).** If the profile has no
+`Workflows: Temporal` line, check whether the ticket describes a **process**:
+any of these signs:
+
+- it waits for a person (approval, review, sign-off, a reply);
+- it waits for time (reminders, deadlines, expiry, "after N days");
+- it waits for an outside system (a callback, webhook, verification result);
+- it runs several steps against other services where a failure halfway must be
+  retried or undone;
+- it runs on a schedule or must survive a server restart mid-way.
+
+If none apply, carry on as normal code. If any apply, **stop before the design
+is approved** and ask the user, naming the signs found in the ticket:
+
+> This ticket looks like a multi-step process (<signs>). This project has no
+> Temporal set up. Run `/feature-flow:add-temporal` first (its own PR), then
+> build this as a workflow, or build it now as normal code?
+
+Never run `add-temporal` from inside `build-feature`. If the user picks
+Temporal, stop this run and leave the ticket as it is, so it can be built after
+the `add-temporal` PR is merged. If the user picks normal code, say in the
+design how waits, retries and restarts are handled (for example a status field
+plus a scheduled job), and note the limits and "consider Temporal" as a
+follow-up in the PR and run log. Record the choice in the run log either way.
+If the profile says `Workflows: none`, skip this check.
+
 ## 3. Branch
 
 Fetch, then branch from the latest remote base branch using the profile's

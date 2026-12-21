@@ -1,0 +1,31 @@
+# Merge into deploy/chart/values-local.yaml for the local kind cluster: a
+# Temporal dev server inside the cluster (in-memory, data lost on restart),
+# reached by the worker and API at <release>-temporal:7233.
+# Staging and production use a real Temporal cluster or Temporal Cloud instead.
+components:
+  temporal:
+    image:
+      {
+        repository: temporalio/temporal,
+        tag: "1.11.0",
+        pullPolicy: IfNotPresent,
+      }
+    args: ["server", "start-dev", "--ip", "0.0.0.0", "--headless"]
+    replicas: 1
+    port: 7233
+    healthPath: "" # TCP probe on 7233
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 1Gi }
+
+  worker:
+    image: { repository: __APP_NAME__-worker, tag: local, pullPolicy: Never }
+    replicas: 1
+    env:
+      TEMPORAL_ADDRESS: "{{ .Release.Name }}-temporal:7233"
+      TEMPORAL_NAMESPACE: "default"
+
+  api:
+    env:
+      TEMPORAL_ADDRESS: "{{ .Release.Name }}-temporal:7233"
+      TEMPORAL_NAMESPACE: "default"

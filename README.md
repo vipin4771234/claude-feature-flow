@@ -6,9 +6,10 @@ each ticket design, branch, build, tests, manual check in the running app,
 diagrams, pull request and ticket update. It is the reusable version of the
 process proven on a proof-of-concept project (a Node.js + React task manager).
 
-> Status: **draft 0.6.0**. Ticket-to-PR proven end to end on one Node.js + React
-> project. The spec and ticket steps (0.5) and the infrastructure and operations
-> skills (0.6: doctor, add-ci, containerize, add-k8s, investigate, report) are new.
+> Status: **draft 0.7.0**. Ticket-to-PR proven end to end on one Node.js + React
+> project. New: Temporal workflows for business processes (0.7: add-temporal and
+> the patterns library), infrastructure and operations skills (0.6), spec and
+> tickets (0.5).
 
 ## The flow
 
@@ -28,19 +29,21 @@ epic, with a story per repository.
 
 ## What is in it
 
-| Skill                        | Command                                                  | What it does                                                                                                                                                                                                                                                                |
-| ---------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onboard-project`            | `/feature-flow:onboard-project [KEY]`                    | Detects a repository's commands and structure, writes the **Automation profile** in its `CLAUDE.md`, and reports what is missing (tests, CI, access).                                                                                                                       |
-| `build-feature`              | `/feature-flow:build-feature <KEY>`                      | Runs the full flow for one ticket and stops at a pull request for a person to review. Never merges.                                                                                                                                                                         |
-| `write-spec`                 | `/feature-flow:write-spec <file, link or text>`          | Reads a feature request and the onboarded repositories (what exists, what is missing) and publishes a spec page to Confluence as a **Draft**: requirements, design, phases, open questions. Run it again on the page to revise it after review.                             |
-| `create-tickets`             | `/feature-flow:create-tickets <page>`                    | For an **Approved** spec: plans one Jira epic and stories (one repository each, numbered acceptance criteria, dependencies), shows the plan, then creates them and links them on the page.                                                                                  |
-| `doctor`                     | `/feature-flow:doctor [--fix]`                           | Checks the machine and repository: tools, Git identity, the **active** GitHub account and its access, connectors, profile, CI, containers, plugins. Fixes what is safe with your OK and says exactly what to do for the rest. Every other skill runs its quick check first. |
-| `add-ci`                     | `/feature-flow:add-ci`                                   | Adds a GitHub Actions workflow from the profile: install, typecheck, test, build, format and diagram checks, plus secret, dependency and image scans. Proves it green on a PR and recommends branch protection.                                                             |
-| `containerize`               | `/feature-flow:containerize`                             | Writes multi-stage, non-root Dockerfiles with health checks and a `compose.yaml` that runs the whole app and its database with `docker compose up`, then builds and runs it to prove it.                                                                                    |
-| `add-k8s`                    | `/feature-flow:add-k8s`                                  | Writes a Helm chart (probes, resource limits, hardened security, per-environment values, secrets by name only), validates it, and runs the app on a **local kind cluster** to prove it. Never touches cloud or shared clusters.                                             |
-| `investigate`                | `/feature-flow:investigate <PR, run, ticket or "local">` | Finds why something failed from CI logs, local cluster state and recent commits, explains the cause and opens a fix PR. Read-only on anything that is not local.                                                                                                            |
-| `report`                     | `/feature-flow:report [since]`                           | Summarises all run logs, PRs and tickets: lead time, how criteria were checked, rework, CI, human input and cost, with recommendations.                                                                                                                                     |
-| `archify` (plugin `archify`) | used by the two skills above                             | Draws and checks the diagrams. A reviewed, pinned copy of [Archify](https://github.com/tt-a1i/archify) 3.3.0, commit `3ca198d`.                                                                                                                                             |
+| Skill                        | Command                                                          | What it does                                                                                                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onboard-project`            | `/feature-flow:onboard-project [KEY]`                            | Detects a repository's commands and structure, writes the **Automation profile** in its `CLAUDE.md`, and reports what is missing (tests, CI, access).                                                                                                                                               |
+| `build-feature`              | `/feature-flow:build-feature <KEY>`                              | Runs the full flow for one ticket and stops at a pull request for a person to review. Never merges.                                                                                                                                                                                                 |
+| `write-spec`                 | `/feature-flow:write-spec <file, link or text>`                  | Reads a feature request and the onboarded repositories (what exists, what is missing) and publishes a spec page to Confluence as a **Draft**: requirements, design, phases, open questions. Run it again on the page to revise it after review.                                                     |
+| `create-tickets`             | `/feature-flow:create-tickets <page>`                            | For an **Approved** spec: plans one Jira epic and stories (one repository each, numbered acceptance criteria, dependencies), shows the plan, then creates them and links them on the page.                                                                                                          |
+| `doctor`                     | `/feature-flow:doctor [--fix]`                                   | Checks the machine and repository: tools, Git identity, the **active** GitHub account and its access, connectors, profile, CI, containers, plugins. Fixes what is safe with your OK and says exactly what to do for the rest. Every other skill runs its quick check first.                         |
+| `add-ci`                     | `/feature-flow:add-ci`                                           | Adds a GitHub Actions workflow from the profile: install, typecheck, test, build, format and diagram checks, plus secret, dependency and image scans. Proves it green on a PR and recommends branch protection.                                                                                     |
+| `containerize`               | `/feature-flow:containerize`                                     | Writes multi-stage, non-root Dockerfiles with health checks and a `compose.yaml` that runs the whole app and its database with `docker compose up`, then builds and runs it to prove it.                                                                                                            |
+| `add-k8s`                    | `/feature-flow:add-k8s`                                          | Writes a Helm chart (probes, resource limits, hardened security, per-environment values, secrets by name only), validates it, and runs the app on a **local kind cluster** to prove it. Never touches cloud or shared clusters.                                                                     |
+| `investigate`                | `/feature-flow:investigate <PR, run, ticket or "local">`         | Finds why something failed from CI logs, local cluster state and recent commits, explains the cause and opens a fix PR. Read-only on anything that is not local.                                                                                                                                    |
+| `report`                     | `/feature-flow:report [since]`                                   | Summarises all run logs, PRs and tickets: lead time, how criteria were checked, rework, CI, human input and cost, with recommendations.                                                                                                                                                             |
+| `add-temporal`               | `/feature-flow:add-temporal`                                     | Sets a project up to build **business processes as Temporal workflows**: client, worker, config, the patterns library, tests on a throw-away Temporal server with replay checks, a workflow safety check, search-attribute setup, and Temporal in compose and the Helm chart. Proves it end to end. |
+| `temporal-patterns`          | loaded by `build-feature` (or `/feature-flow:temporal-patterns`) | When a feature is a process (approvals, waits, retries, undo), how to build it from the patterns: retry presets, saga undo, status query, inbox, approval gate, reminders and expiry; plus child workflows, schedules, versioning, safety rules and the tests each workflow needs.                  |
+| `archify` (plugin `archify`) | used by the two skills above                                     | Draws and checks the diagrams. A reviewed, pinned copy of [Archify](https://github.com/tt-a1i/archify) 3.3.0, commit `3ca198d`.                                                                                                                                                                     |
 
 The spec template is in `plugins/feature-flow/skills/write-spec/templates/spec.md`.
 Templates in `plugins/feature-flow/skills/build-feature/templates/`: ticket,
@@ -214,6 +217,28 @@ to `~/.claude/CLAUDE.md` (Windows: `%USERPROFILE%\.claude\CLAUDE.md`).
 | `scripts/build-diagrams.mjs` says Archify not found | Install the archify plugin, or set `ARCHIFY_BIN` to `.../skills/archify/bin/archify.mjs`                                       |
 | Setting a variable for one command                  | bash: `VAR=1 command`; PowerShell: `$env:VAR='1'; command`; cmd: `set VAR=1 && command`                                        |
 
+## Business processes with Temporal
+
+For features that are processes (KYC, onboarding, approvals, orders,
+payments), `/feature-flow:add-temporal` adds Temporal to the project once.
+After that, `build-feature` decides per ticket whether it is a workflow or
+normal code, and builds workflows from the project's
+`src/temporal/patterns/`:
+
+| Pattern                           | For                                                                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `RETRY` presets, `stopRetrying()` | calling outside systems; failures retrying cannot fix                                                                  |
+| `Saga`                            | undoing finished steps when a later one fails, is rejected or expires                                                  |
+| `trackStatus`                     | "where is it?" query, history and a search attribute for the Temporal UI                                               |
+| `inbox`                           | waiting for uploads or callbacks (signals) with a deadline                                                             |
+| `approvalGate`                    | a person approves or rejects via an update, with rules (four-eyes, allowed reviewers, reason to reject) and a deadline |
+| `waitWithReminders`               | reminders and expiry over hours or days                                                                                |
+
+Templates are TypeScript; other Temporal SDKs follow the same layout. They are
+tested on a real Temporal server: an example review process passes seven
+tests (approve, reject with undo, refused decisions, failed check, two
+expiries, replay) and runs end to end through worker, client and search.
+
 ## Infrastructure: what runs where
 
 | Where                                                     | What feature-flow does there                                                                                                                                             |
@@ -228,7 +253,8 @@ opening the PR, then follows the PR until CI is green.
 
 Tools these skills use (the doctor checks them): Docker (Docker Desktop, Colima,
 Rancher Desktop or Podman), `kubectl`, `helm`, `kind`, `kubeconform`; optional
-`trivy` for local image scans (CI scans without it).
+`trivy` for local image scans (CI scans without it); the `temporal` CLI for
+Temporal projects.
 
 ## Before using it on another project
 

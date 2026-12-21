@@ -53,7 +53,14 @@ requirements and **numbered, testable acceptance criteria** (see
 
 Read the code the ticket touches. Present a short design: new parts, changed
 parts, unchanged parts, API contract, data model, and how each acceptance
-criterion will be checked. Unless the profile says `Diagrams: none`, draw it as a
+criterion will be checked.
+
+If the profile has a `Workflows: Temporal` line, load the `temporal-patterns`
+skill and decide whether the feature is a **process** (a workflow) or normal
+code, with the reasons. For a workflow, the design also lists its statuses,
+steps, waits and deadlines, signals and updates, activities, undo steps, and
+which patterns it uses; and, when it changes an existing workflow, whether runs
+in progress need `patched()`. Unless the profile says `Diagrams: none`, draw it as a
 design diagram `<diagrams folder>/<KEY>-design.json` (start it with the
 `Diagrams build` command's `--new-design <KEY>` option, or write it by hand),
 marking new parts `change: "added"` and changed parts `change: "modified"`, and
@@ -71,6 +78,9 @@ naming, for example `feature/<KEY>-<slug>`. Never commit to the base branch.
 - Follow the project's existing structure and patterns; reuse shared components.
 - Add automated tests for every acceptance criterion that can be tested: success,
   each validation error, not found, permission and dependency-down cases.
+- For a Temporal workflow, follow the `temporal-patterns` skill: decisions in
+  the workflow, every outside call in an idempotent activity, built from
+  `src/temporal/patterns`, with the workflow tests it lists.
 - Keep the change to what the ticket asks. Note anything else you notice as a
   follow-up instead of doing it.
 - **Keep the infrastructure in step**, in this same branch: if the feature adds
@@ -81,8 +91,9 @@ naming, for example `feature/<KEY>-<slug>`. Never commit to the base branch.
 
 ## 5. Verify
 
-Run every command the profile lists (test, typecheck, build, format) and record
-the actual numbers. Fix failures you caused. If a failure exists on the base
+Run every command the profile lists (test, typecheck, build, format, and for
+Temporal projects the workflow safety check and replay tests) and record the
+actual numbers. Fix failures you caused. If a failure exists on the base
 branch too, report it rather than hiding it.
 
 Then start the app with the profile's run command and check each acceptance

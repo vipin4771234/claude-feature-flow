@@ -1,0 +1,57 @@
+# Merge into compose.yaml when the project uses Temporal. Local development only.
+# Temporal UI: http://localhost:8233
+services:
+  temporal:
+    image: temporalio/temporal:1.11.0
+    command:
+      [
+        "server",
+        "start-dev",
+        "--ip",
+        "0.0.0.0",
+        "--db-filename",
+        "/data/temporal.db",
+      ]
+    volumes:
+      - temporal-data:/data
+    ports:
+      - "127.0.0.1:7233:7233" # for tools and tests on this machine
+      - "127.0.0.1:8233:8233" # Temporal UI
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health"]
+      interval: 5s
+      retries: 20
+
+  temporal-setup: # registers search attributes once, then exits
+    build:
+      context: .
+      dockerfile: __WORKER_DIR__/Dockerfile
+    command: ["node", "__SETUP_ENTRY__"]
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    depends_on:
+      temporal:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: __WORKER_DIR__/Dockerfile
+    command: ["node", "__WORKER_ENTRY__"]
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_TASK_QUEUE: __APP_NAME__
+    depends_on:
+      temporal-setup:
+        condition: service_completed_successfully
+
+  api:
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_TASK_QUEUE: __APP_NAME__
+    depends_on:
+      temporal:
+        condition: service_healthy
+
+volumes:
+  temporal-data:

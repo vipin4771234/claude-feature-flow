@@ -1,0 +1,27 @@
+# Merge into deploy/chart/values.yaml (shared) when the project uses Temporal.
+# The worker has no port: the chart makes a Deployment for it and no Service.
+components:
+  worker:
+    image:
+      {
+        repository: __REGISTRY__/__APP_NAME__-worker,
+        tag: latest,
+        pullPolicy: IfNotPresent,
+      }
+    replicas: 2 # Temporal shares work between workers; one can stop safely
+    terminationGracePeriodSeconds: 60 # let running activities finish on deploy
+    env:
+      TEMPORAL_ADDRESS: "__TEMPORAL_ADDRESS__" # from the platform team or Temporal Cloud
+      TEMPORAL_NAMESPACE: "__TEMPORAL_NAMESPACE__"
+      TEMPORAL_TASK_QUEUE: "__APP_NAME__"
+    # Temporal Cloud API key and other secrets, from a Secret made by the platform team:
+    envFromSecret: "" # e.g. __APP_NAME__-temporal, holding TEMPORAL_API_KEY
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 512Mi }
+
+  api:
+    env:
+      TEMPORAL_ADDRESS: "__TEMPORAL_ADDRESS__"
+      TEMPORAL_NAMESPACE: "__TEMPORAL_NAMESPACE__"
+      TEMPORAL_TASK_QUEUE: "__APP_NAME__"

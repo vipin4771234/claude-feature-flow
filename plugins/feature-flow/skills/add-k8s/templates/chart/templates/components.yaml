@@ -28,13 +28,24 @@ spec:
         runAsNonRoot: true
         seccompProfile: { type: RuntimeDefault }
       {{- end }}
+      {{- with $c.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
       containers:
         - name: {{ $name }}
           image: "{{ $c.image.repository }}:{{ $c.image.tag }}"
           imagePullPolicy: {{ $c.image.pullPolicy | default "IfNotPresent" }}
+          {{- with $c.command }}
+          command: {{ toJson . }}
+          {{- end }}
+          {{- with $c.args }}
+          args: {{ toJson . }}
+          {{- end }}
+          {{- if $c.port }}
           ports:
             - name: http
               containerPort: {{ $c.port }}
+          {{- end }}
           {{- if $c.env }}
           env:
             {{- range $k, $v := $c.env }}
@@ -47,7 +58,7 @@ spec:
             - secretRef:
                 name: {{ $c.envFromSecret }}
           {{- end }}
-          {{- if $c.healthPath }}
+          {{- if and $c.port $c.healthPath }}
           readinessProbe:
             httpGet: { path: {{ $c.healthPath }}, port: http }
             periodSeconds: 5
@@ -55,7 +66,7 @@ spec:
             httpGet: { path: {{ $c.healthPath }}, port: http }
             initialDelaySeconds: 15
             periodSeconds: 10
-          {{- else }}
+          {{- else if $c.port }}
           readinessProbe:
             tcpSocket: { port: http }
             periodSeconds: 5
@@ -67,6 +78,7 @@ spec:
           {{- end }}
           resources:
             {{- toYaml $c.resources | nindent 12 }}
+{{- if $c.port }}
 ---
 apiVersion: v1
 kind: Service
@@ -82,4 +94,5 @@ spec:
     - name: http
       port: {{ $c.port }}
       targetPort: http
+{{- end }}
 {{- end }}

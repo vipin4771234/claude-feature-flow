@@ -6,8 +6,8 @@ each ticket design, branch, build, tests, manual check in the running app,
 diagrams, pull request and ticket update. It is the reusable version of the
 process proven on a proof-of-concept project (a Node.js + React task manager).
 
-> Status: **draft 0.7.0**. Ticket-to-PR proven end to end on one Node.js + React
-> project. New: Temporal workflows for business processes (0.7: add-temporal and
+> Status: **draft 0.7.1**. Ticket-to-PR proven end to end on one Node.js + React
+> project. New: a process check in `build-feature` (0.7.1), Temporal workflows for business processes (0.7: add-temporal and
 > the patterns library), infrastructure and operations skills (0.6), spec and
 > tickets (0.5).
 
@@ -238,6 +238,12 @@ Templates are TypeScript; other Temporal SDKs follow the same layout. They are
 tested on a real Temporal server: an example review process passes seven
 tests (approve, reject with undo, refused decisions, failed check, two
 expiries, replay) and runs end to end through worker, client and search.
+
+In a project **without** Temporal, `build-feature` checks each ticket for signs
+of a process (waits for a person, time or an outside system; several steps that
+must be retried or undone; schedules) and, if it finds any, stops and asks
+whether to run `add-temporal` first or build it as normal code. Put
+`- Workflows: none` in the profile to turn this check off.
 
 ## Infrastructure: what runs where
 

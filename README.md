@@ -136,8 +136,8 @@ Profile commands must work in PowerShell, cmd and bash, because the same
 
 ## Install (Windows, macOS, Linux)
 
-The marketplace is the public GitHub repository
-[`vipin4771234/claude-feature-flow`](https://github.com/vipin4771234/claude-feature-flow).
+The marketplace is the GitHub repository
+[`vidit2019/claude-feature-flow-vb`](https://github.com/vidit2019/claude-feature-flow-vb).
 
 ### 1. Prerequisites on the machine
 
@@ -167,7 +167,7 @@ The second command lets `git` use the same sign-in when it pushes branches.
 In a terminal (any shell):
 
 ```bash
-claude plugin marketplace add vipin4771234/claude-feature-flow
+claude plugin marketplace add vidit2019/claude-feature-flow-vb
 ```
 
 ```bash
@@ -178,7 +178,7 @@ claude plugin install feature-flow@team-feature-flow
 claude plugin install archify@team-feature-flow
 ```
 
-Or inside Claude Code: `/plugin marketplace add vipin4771234/claude-feature-flow`,
+Or inside Claude Code: `/plugin marketplace add vidit2019/claude-feature-flow-vb`,
 then `/plugin` to install. A project onboarded with `onboard-project` also lists
 the marketplace in its `.claude/settings.json`, so Claude Code offers the plugins
 when you open the cloned project and trust the folder.
@@ -216,7 +216,7 @@ to `~/.claude/CLAUDE.md` (Windows: `%USERPROFILE%\.claude\CLAUDE.md`).
 
 | Problem                                             | Fix                                                                                                                            |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Marketplace add fails                               | Check the name: `vipin4771234/claude-feature-flow`, and that the machine can reach github.com                                  |
+| Marketplace add fails                               | Check the name: `vidit2019/claude-feature-flow-vb`, and that the machine can reach github.com                                  |
 | Archify "browser check" cannot find a browser       | Set `ARCHIFY_CHROME` to the browser's full path. In a Linux container without a sandbox also set `ARCHIFY_CHROME_NO_SANDBOX=1` |
 | `scripts/build-diagrams.mjs` says Archify not found | Install the archify plugin, or set `ARCHIFY_BIN` to `.../skills/archify/bin/archify.mjs`                                       |
 | Setting a variable for one command                  | bash: `VAR=1 command`; PowerShell: `$env:VAR='1'; command`; cmd: `set VAR=1 && command`                                        |

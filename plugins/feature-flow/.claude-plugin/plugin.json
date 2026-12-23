@@ -1,7 +1,7 @@
 {
   "name": "feature-flow",
-  "description": "From feature request to pull requests with Claude Code: a spec page in Confluence, Jira tickets from the approved spec, each ticket through design, build, tests, manual check, diagrams, pull request and ticket update, plus setup checks, CI, Docker, a Helm chart proven on a local Kubernetes cluster, business processes as Temporal workflows with a patterns library, failure investigation and run reports, driven by a per-project Automation profile in CLAUDE.md.",
-  "version": "0.7.0",
+  "description": "From an empty folder or a feature request to pull requests with Claude Code: a scaffold for new projects, a spec page in Confluence, Jira tickets from the approved spec, each ticket through design, build, tests, manual check, diagrams, pull request and ticket update, plus setup checks, CI, Docker, a Helm chart proven on a local Kubernetes cluster, business processes as Temporal workflows with a patterns library, failure investigation and run reports, driven by a per-project Automation profile in CLAUDE.md.",
+  "version": "0.8.0",
   "author": {
     "name": "Claude automation PoC team"
   },
@@ -17,6 +17,8 @@
     "docker",
     "kubernetes",
     "helm",
-    "temporal"
+    "temporal",
+    "scaffold",
+    "react-native"
   ]
 }

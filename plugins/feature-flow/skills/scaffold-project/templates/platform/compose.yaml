@@ -1,0 +1,19 @@
+# Local development only: the database has no password and is reachable only
+# from this machine. /feature-flow:containerize adds the apps to this file.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: __DB_NAME__
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d __DB_NAME__"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db-data:

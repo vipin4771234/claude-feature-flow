@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "feature-flow",
-      "description": "Feature request to pull requests with Claude Code: onboard-project, write-spec, create-tickets and build-feature, plus doctor, add-ci, containerize, add-k8s (local Kubernetes), add-temporal and temporal-patterns (business processes as Temporal workflows), investigate and report.",
+      "description": "Feature request to pull requests with Claude Code: scaffold-project (new projects), onboard-project, write-spec, create-tickets and build-feature, plus doctor, add-ci, containerize, add-k8s (local Kubernetes), add-temporal and temporal-patterns (business processes as Temporal workflows), investigate and report.",
       "source": "./plugins/feature-flow",
       "category": "development"
     },

@@ -6,8 +6,8 @@ each ticket design, branch, build, tests, manual check in the running app,
 diagrams, pull request and ticket update. It is the reusable version of the
 process proven on a proof-of-concept project (a Node.js + React task manager).
 
-> Status: **draft 0.7.0**. Ticket-to-PR proven end to end on one Node.js + React
-> project. New: Temporal workflows for business processes (0.7: add-temporal and
+> Status: **draft 0.8.0**. Ticket-to-PR proven end to end on one Node.js + React
+> project. New: scaffold-project for new projects (0.8), Temporal workflows for business processes (0.7: add-temporal and
 > the patterns library), infrastructure and operations skills (0.6), spec and
 > tickets (0.5).
 
@@ -21,7 +21,8 @@ feature request (doc, link, text)
   → /feature-flow:build-feature   one story → one pull request, in that repository
 ```
 
-Each repository is set up once with `/feature-flow:onboard-project`, then made
+A new project starts with `/feature-flow:scaffold-project`, which creates the
+repositories. Each repository is set up once with `/feature-flow:onboard-project`, then made
 ready to ship with `/feature-flow:add-ci`, `/feature-flow:containerize` and
 `/feature-flow:add-k8s` (each a pull request to review). A feature
 that spans repositories (for example an API and a frontend) uses one spec and one
@@ -31,6 +32,7 @@ epic, with a story per repository.
 
 | Skill                        | Command                                                          | What it does                                                                                                                                                                                                                                                                                        |
 | ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scaffold-project`           | `/feature-flow:scaffold-project <name>`                          | Starts a **new** project: agrees the stack, creates the API, Next.js admin and React Native (Expo) apps with their official generators, adds one test each and the standard scripts, proves them from a fresh clone, and pushes the first commit with your OK.                                      |
 | `onboard-project`            | `/feature-flow:onboard-project [KEY]`                            | Detects a repository's commands and structure, writes the **Automation profile** in its `CLAUDE.md`, and reports what is missing (tests, CI, access).                                                                                                                                               |
 | `build-feature`              | `/feature-flow:build-feature <KEY>`                              | Runs the full flow for one ticket and stops at a pull request for a person to review. Never merges.                                                                                                                                                                                                 |
 | `write-spec`                 | `/feature-flow:write-spec <file, link or text>`                  | Reads a feature request and the onboarded repositories (what exists, what is missing) and publishes a spec page to Confluence as a **Draft**: requirements, design, phases, open questions. Run it again on the page to revise it after review.                                                     |
@@ -202,7 +204,9 @@ Clone the project, install its own tools (runtime, database, `.env` files; these
 are listed in its profile and README), then:
 
 - an already onboarded project: run `/feature-flow:build-feature <KEY>-<n>`;
-- a new project: run `/feature-flow:onboard-project <KEY>` first.
+- an existing project, first time: run `/feature-flow:onboard-project <KEY>`;
+- no code yet: run `/feature-flow:scaffold-project <name>`, then onboard each
+  repository it creates.
 
 Optional, personal: add
 `[archify explainer: on-demand] Make Archify explainer pages only when I ask for one.`

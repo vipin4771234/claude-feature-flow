@@ -68,11 +68,12 @@ command or link instead.
 Before doing any work, the other feature-flow skills run `doctor.mjs --json` and
 stop with a short list if anything they need fails:
 
-| Skill         | Needs                                                                            |
-| ------------- | -------------------------------------------------------------------------------- |
-| build-feature | gh with write access, profile, tracker; docker + kind if the profile has a chart |
-| add-ci        | gh with write access, profile                                                    |
-| containerize  | docker running, profile                                                          |
-| add-k8s       | docker running, kubectl, helm, kind, profile                                     |
-| investigate   | gh; kubectl for cluster checks                                                   |
-| report        | profile (run-logs folder)                                                        |
+| Skill            | Needs                                                                            |
+| ---------------- | -------------------------------------------------------------------------------- |
+| scaffold-project | git, node; gh for the first push (no profile yet)                                |
+| build-feature    | gh with write access, profile, tracker; docker + kind if the profile has a chart |
+| add-ci           | gh with write access, profile                                                    |
+| containerize     | docker running, profile                                                          |
+| add-k8s          | docker running, kubectl, helm, kind, profile                                     |
+| investigate      | gh; kubectl for cluster checks                                                   |
+| report           | profile (run-logs folder)                                                        |

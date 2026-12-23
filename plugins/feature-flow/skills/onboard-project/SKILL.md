@@ -11,6 +11,9 @@ Set up the current repository so `/feature-flow:build-feature` can run on it. Do
 not change application code. Work on a branch and open a pull request for the
 files you add.
 
+If the repository has no code yet, stop and suggest
+`/feature-flow:scaffold-project`.
+
 ## 1. Detect
 
 Read the README, manifests (`package.json`, `pom.xml`, `pyproject.toml`,

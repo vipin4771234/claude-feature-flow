@@ -280,6 +280,114 @@ if (have.kubectl) {
   }
 }
 
+// ---------- Mobile (only when the repository is a mobile app) ----------
+if (inRepo) {
+  const root = run("git", ["rev-parse", "--show-toplevel"]).out || repo;
+  let deps = {};
+  try {
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  } catch {}
+  if (deps["react-native"] || deps.expo) {
+    add(
+      "mobile",
+      "app",
+      "ok",
+      deps.expo ? `Expo ${deps.expo}` : `React Native ${deps["react-native"]}`,
+    );
+
+    const sdk = [
+      process.env.ANDROID_HOME,
+      process.env.ANDROID_SDK_ROOT,
+      join(homedir(), "Library", "Android", "sdk"),
+      join(homedir(), "Android", "Sdk"),
+      join(homedir(), "AppData", "Local", "Android", "Sdk"),
+    ].find((p) => p && existsSync(p));
+    add(
+      "mobile",
+      "Android SDK",
+      sdk ? "ok" : "warn",
+      sdk ?? "not found (needed to build and check the Android app)",
+      sdk ? undefined : "Install Android Studio: developer.android.com/studio",
+    );
+
+    // Java prints its version on stderr, sometimes after other lines.
+    const java = run("java", ["-version"]);
+    const major = Number(
+      `${java.out}\n${java.err}`.match(/version "(\d+)/)?.[1] ?? 0,
+    );
+    add(
+      "mobile",
+      "java",
+      major >= 17 ? "ok" : "warn",
+      major ? `version ${major}` : "not found",
+      major >= 17
+        ? undefined
+        : "Install Java 17 or newer (Android builds, Maestro)",
+    );
+
+    const bundledAdb = sdk
+      ? join(sdk, "platform-tools", isWin ? "adb.exe" : "adb")
+      : null;
+    let adb = run("adb", ["devices"]);
+    if (!adb.ok && bundledAdb && existsSync(bundledAdb))
+      adb = run(isWin ? `"${bundledAdb}"` : bundledAdb, ["devices"]);
+    if (!adb.ok)
+      add(
+        "mobile",
+        "adb",
+        "warn",
+        "not found",
+        "Comes with the Android SDK platform-tools; add that folder to PATH",
+      );
+    else {
+      const rows = adb.out
+        .split(/\r?\n/)
+        .map((line) => line.trim().split(/\s+/))
+        .filter((cols) => cols.length === 2);
+      const ready = rows.filter((cols) => cols[1] === "device").length;
+      const waiting = rows.filter((cols) => cols[1] === "unauthorized").length;
+      add(
+        "mobile",
+        "Android device",
+        ready ? "ok" : "warn",
+        ready
+          ? `${ready} connected`
+          : waiting
+            ? "a phone is connected but has not allowed this computer"
+            : "none connected",
+        ready
+          ? undefined
+          : waiting
+            ? "Accept the USB debugging question on the phone"
+            : "Start an emulator, or connect a phone with USB debugging on",
+      );
+    }
+
+    const maestro = run("maestro", ["--version"], { timeout: 30000 });
+    add(
+      "mobile",
+      "maestro",
+      maestro.ok ? "ok" : "warn",
+      maestro.ok
+        ? firstLine(maestro.out)
+        : "not found (needed to run UI flows on this machine)",
+      maestro.ok ? undefined : "https://docs.maestro.dev/maestro-cli",
+    );
+
+    if (process.platform === "darwin") {
+      const xcode = run("xcodebuild", ["-version"]);
+      add(
+        "mobile",
+        "xcode",
+        xcode.ok ? "ok" : "warn",
+        xcode.ok ? firstLine(xcode.out) : "not found (needed for iOS builds)",
+        xcode.ok ? undefined : "Install Xcode from the App Store",
+      );
+    }
+  }
+}
+
 // ---------- Project ----------
 if (inRepo) {
   const root = run("git", ["rev-parse", "--show-toplevel"]).out || repo;

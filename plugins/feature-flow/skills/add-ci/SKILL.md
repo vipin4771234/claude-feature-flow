@@ -28,7 +28,9 @@ From the latest base branch: `chore/ci` (or the profile's naming for chores).
 
 ## 2. Write the workflow
 
-Start from [`templates/ci.node.yml`](templates/ci.node.yml) for Node.js projects.
+Start from [`templates/ci.node.yml`](templates/ci.node.yml) for Node.js projects
+and [`templates/ci.mobile.yml`](templates/ci.mobile.yml) for Expo apps (see
+"Mobile apps" below).
 For other stacks keep the same three jobs and swap the setup step
 (`actions/setup-java`, `actions/setup-python`, `actions/setup-dotnet`,
 `actions/setup-go`) and commands. Fill every `__PLACEHOLDER__` from the profile:
@@ -50,8 +52,31 @@ Rules:
   settings; never ask for its value.
 - Local workarounds from the profile (for example a local `mongod` for tests)
   usually do not apply on CI runners. Try without them first.
+- **Licences on private repositories.** `dependency-review-action` works on public
+  repositories, and on private ones only with GitHub Code Security: otherwise
+  remove that step and say so. `gitleaks-action` needs a
+  `GITLEAKS_LICENSE` secret when the repository belongs to an organisation.
 - Pin third-party actions to a version tag; mention that pinning to a commit SHA
   is stricter if the company requires it.
+
+### Mobile apps
+
+`ci.mobile.yml` has no `images` job. It adds `android`: build the app, start an
+emulator, install the app and run the `.maestro/` flows.
+
+- It is **slow** and uses GitHub Actions minutes, which are limited on private
+  repositories. Tell the person, and let them choose: every pull request
+  (default), or only on the base branch and on demand (`workflow_dispatch`).
+- Without `.maestro/` flows, drop the Maestro and emulator steps, keep the
+  build, and say that nothing opens the app in CI.
+- The app is signed with a debug key. Store signing, store uploads and
+  over-the-air updates are **not** part of this workflow.
+- iOS needs a macOS runner, which costs more. Add it only when asked, and say
+  that feature-flow has not tested it.
+- A new Expo app can fail the dependency audit because of its own build tools.
+  Show the findings and let the person decide. If they accept them, record the
+  decision and a date to look again in the pull request; do not lower the
+  audit level silently.
 
 ## 3. Prove it
 
@@ -78,6 +103,7 @@ OK and an admin account, the `gh api` call.
 In the same pull request:
 
 - add `- CI: GitHub Actions (.github/workflows/ci.yml): checks, security, images`
+  (`checks, security, android` for a mobile app)
   to the Automation profile, and remove "No CI" from its known workarounds;
 - in `CLAUDE.md` rules, note that PRs must be green before review.
 

@@ -115,7 +115,8 @@ A separate repository, because it builds and releases differently.
    repository with the branch `main` and no generator commit.
 2. Remove the demo screens and every component, hook, style and image only they
    use, and the `reset-project` script. Copy
-   [`templates/mobile/`](templates/mobile/): one screen, a root layout, a test.
+   [`templates/mobile/`](templates/mobile/): one screen, a root layout, a test and
+   a UI flow. Rename `maestro/` to `.maestro/` and set `__APP_ID__` in it.
 3. In `app.json` set `name`, `slug`, `scheme`, `android.package` and
    `ios.bundleIdentifier`.
 4. Install with `npx expo install`, which picks versions that match the SDK
@@ -130,7 +131,9 @@ A separate repository, because it builds and releases differently.
 5. Scripts: `dev` (`expo start`), `android` (`expo run:android`), `ios`
    (`expo run:ios`), `test` (`jest`), `typecheck` (`tsc --noEmit`), `lint`
    (`expo lint`, which writes its config on the first run), `build`
-   (`expo export --platform android`), `format`, `format:check`. Add
+   (`expo export --platform android`), `format`, `format:check`, `e2e:build`
+   (`expo run:android --variant release --no-bundler`), `e2e`
+   (`maestro test .maestro`). Add
    `"jest": { "preset": "jest-expo" }` to `package.json` and
    `"types": ["jest"]` to `compilerOptions` in `tsconfig.json`.
 6. Delete the generated `LICENSE`: it is Expo's, for their template. Leave the
@@ -170,8 +173,9 @@ nothing depends on leftovers, run `npm ci`, then `typecheck`, `lint`, `test`,
   with `npm run dev`. `/health` and `/ready` answer 200, and the admin page says
   the API is connected. Stop the database: `/ready` answers 503 and `/health`
   still 200.
-- **Mobile:** start it on an Android emulator or a real phone and look at the
-  screen. If there is none, write **"not checked on a device"**; a passing test
+- **Mobile:** start it on an Android emulator or a real phone
+  (`npx @expo/agent-cli smoke --android`), look at the screenshot, then run the UI
+  flow with `npm run e2e:build` and `npm run e2e`. If there is none, write **"not checked on a device"**; a passing test
   or bundle does not replace it.
 - Run `npm audit --omit=dev --audit-level=high` and report what it finds. Do not
   run `npm audit fix --force`: it can move the framework to a much older
@@ -209,8 +213,8 @@ Then the next commands, to run **in each repository**:
 3. `/feature-flow:containerize` in the platform repository, when it is needed.
 4. `/feature-flow:write-spec` for the first feature.
 
-Tell the person that `build-feature` checks a running app at a local URL, so a
-mobile ticket needs its manual check done by a person on a device.
+Tell the person that mobile tickets are checked on an emulator or a phone, and that
+camera, speed and battery need a person with a real phone.
 
 ## Always ask first
 

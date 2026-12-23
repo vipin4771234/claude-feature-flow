@@ -16,6 +16,13 @@ What changed and why, grouped by area (backend, frontend, data, docs).
 - Typecheck, build, format: pass / fail
 - Checked by hand in the running app: which criteria
 
+## Devices (mobile only; delete for other projects)
+
+- Checked on: <emulator or phone, system version>, by <who>
+- Teammates must rebuild the app: yes / no
+- Still needs a real phone: <criteria, or "none">
+- Screenshots of each changed screen
+
 ## Diagrams
 
 Which diagrams changed, or "none affected".

@@ -23,6 +23,10 @@ Read the README, manifests (`package.json`, `pom.xml`, `pyproject.toml`,
 - install, run, test, typecheck/lint, build and format commands;
 - the local URL to check the app by hand, and services it needs (databases,
   queues) with how to start them;
+- whether it is a **mobile app** (`react-native` or `expo` in `package.json`, or
+  an `android/` or `ios/` folder): platforms, application ID, whether `android/`
+  and `ios/` are generated or committed, and whether UI flows exist
+  (`.maestro/`);
 - the git remote, default branch and existing branch naming;
 - whether CI runs on pull requests.
 
@@ -72,6 +76,23 @@ Add or update this section in `CLAUDE.md`, keeping everything else in the file:
 - Design approval: required
 - Known workarounds: <list, or "none">
 ```
+
+For a **mobile app**, use these lines instead of `Run`, and leave out the ones that
+do not apply. `/feature-flow:build-feature` reads `App type` to know that it must
+check on a device:
+
+```markdown
+- App type: mobile (React Native with Expo, development builds); platforms: Android first, iOS later
+- Application ID: <com.company.app>
+- Run: `npm run dev`, with the development build installed by `npm run android`; needs: Android SDK, an emulator or a phone
+- Device check: `npx @expo/agent-cli smoke --android`
+- UI flows: `npm run e2e:build`, then `npm run e2e`; needs: Maestro and Java 17+
+- Real-phone checks: <who does them, on which phones>
+```
+
+If there are no UI flows, say so in the readiness report and offer to add one that
+opens the first screen; do not add it silently. A mobile app that is not Expo has
+no `Device check` line: record how the app is started and looked at instead.
 
 Also add the standing rules if `CLAUDE.md` has none: never push to the base
 branch; ticket key in commit titles; test every acceptance criterion; diagrams in
@@ -155,6 +176,7 @@ Show a checklist with what is ready and what is missing:
 - [ ] Confluence space for specs is reachable (or `Docs: none`)
 - [ ] Git host CLI is signed in with push access to branches
 - [ ] Local services start with documented commands
+- [ ] Mobile only: an emulator or phone is connected, the app builds and opens, UI flows run
 - [ ] archify plugin installed; baseline diagrams created (or `Diagrams: none`)
 - [ ] Profile commands work in PowerShell and bash; `.claude/settings.json` offers the plugins
 

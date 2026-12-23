@@ -1,0 +1,6 @@
+# The app starts and shows its first screen. Run with: npm run e2e
+appId: __APP_ID__
+---
+- launchApp:
+    clearState: true
+- assertVisible: "__TITLE__"

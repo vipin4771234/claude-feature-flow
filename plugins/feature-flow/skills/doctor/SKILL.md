@@ -29,6 +29,8 @@ Linux, only reads, never prints tokens, and checks:
   repository, and branch protection on the base branch;
 - Docker engine running, local kind clusters, and the current kubectl context
   (a context that is not a local cluster is flagged);
+- for a mobile app only: the Android SDK, `adb`, Java 17 or newer, a connected
+  emulator or phone, Maestro, and Xcode on a Mac;
 - the project: Automation profile in `CLAUDE.md`, `.claude/settings.json`
   offering the plugins, CI workflows, Dockerfiles, Helm charts;
 - the feature-flow and archify plugins, and any old personal Archify copy.
@@ -50,14 +52,15 @@ warning blocks (for example "helm missing: blocks /feature-flow:add-k8s").
 
 ## 4. Fix (only what is safe, and only with `--fix` or the person's OK)
 
-| Problem                                                | What you may do                                                                                                                                             |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Missing CLI tools (helm, kind, kubeconform, trivy, gh) | Install with the system package manager (`brew`, `winget`, `apt`) after the person agrees. Never install with `sudo` or a downloaded script without asking. |
-| Several GitHub accounts, wrong one active              | Tell the person which account has access and give `gh auth switch --user <name>`. Switching changes their machine's default, so ask first.                  |
-| No Automation profile                                  | Suggest `/feature-flow:onboard-project`.                                                                                                                    |
-| No CI / containers / chart                             | Suggest `/feature-flow:add-ci`, `/feature-flow:containerize`, `/feature-flow:add-k8s`.                                                                      |
-| Docker not running                                     | Ask the person to start Docker Desktop (or `colima start`).                                                                                                 |
-| Old `~/.claude/skills/archify`                         | Suggest removing it; delete only with the person's OK.                                                                                                      |
+| Problem                                                         | What you may do                                                                                                                                             |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing CLI tools (helm, kind, kubeconform, trivy, gh, maestro) | Install with the system package manager (`brew`, `winget`, `apt`) after the person agrees. Never install with `sudo` or a downloaded script without asking. |
+| Several GitHub accounts, wrong one active                       | Tell the person which account has access and give `gh auth switch --user <name>`. Switching changes their machine's default, so ask first.                  |
+| No Automation profile                                           | Suggest `/feature-flow:onboard-project`.                                                                                                                    |
+| No CI / containers / chart                                      | Suggest `/feature-flow:add-ci`, `/feature-flow:containerize`, `/feature-flow:add-k8s`.                                                                      |
+| No Android SDK or no device                                     | Give the Android Studio link, or the steps to turn on USB debugging. The person installs it and accepts its licences.                                       |
+| Docker not running                                              | Ask the person to start Docker Desktop (or `colima start`).                                                                                                 |
+| Old `~/.claude/skills/archify`                                  | Suggest removing it; delete only with the person's OK.                                                                                                      |
 
 Never sign in for the person, never type or ask for passwords or tokens, and
 never install desktop apps that need an administrator password: give the
@@ -68,12 +71,12 @@ command or link instead.
 Before doing any work, the other feature-flow skills run `doctor.mjs --json` and
 stop with a short list if anything they need fails:
 
-| Skill            | Needs                                                                            |
-| ---------------- | -------------------------------------------------------------------------------- |
-| scaffold-project | git, node; gh for the first push (no profile yet)                                |
-| build-feature    | gh with write access, profile, tracker; docker + kind if the profile has a chart |
-| add-ci           | gh with write access, profile                                                    |
-| containerize     | docker running, profile                                                          |
-| add-k8s          | docker running, kubectl, helm, kind, profile                                     |
-| investigate      | gh; kubectl for cluster checks                                                   |
-| report           | profile (run-logs folder)                                                        |
+| Skill            | Needs                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| scaffold-project | git, node; gh for the first push (no profile yet)                                                           |
+| build-feature    | gh with write access, profile, tracker; docker + kind if the profile has a chart; a device for a mobile app |
+| add-ci           | gh with write access, profile                                                                               |
+| containerize     | docker running, profile                                                                                     |
+| add-k8s          | docker running, kubectl, helm, kind, profile                                                                |
+| investigate      | gh; kubectl for cluster checks                                                                              |
+| report           | profile (run-logs folder)                                                                                   |

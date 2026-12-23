@@ -6,8 +6,9 @@ each ticket design, branch, build, tests, manual check in the running app,
 diagrams, pull request and ticket update. It is the reusable version of the
 process proven on a proof-of-concept project (a Node.js + React task manager).
 
-> Status: **draft 0.8.0**. Ticket-to-PR proven end to end on one Node.js + React
-> project. New: scaffold-project for new projects (0.8), Temporal workflows for business processes (0.7: add-temporal and
+> Status: **draft 0.9.0**. Ticket-to-PR proven end to end on one Node.js + React
+> project. New: React Native support (0.9, not yet proven
+> on a device), scaffold-project for new projects (0.8), Temporal workflows for business processes (0.7: add-temporal and
 > the patterns library), infrastructure and operations skills (0.6), spec and
 > tickets (0.5).
 
@@ -242,6 +243,19 @@ Templates are TypeScript; other Temporal SDKs follow the same layout. They are
 tested on a real Temporal server: an example review process passes seven
 tests (approve, reject with undo, refused decisions, failed check, two
 expiries, replay) and runs end to end through worker, client and search.
+
+## Mobile apps (React Native with Expo)
+
+A repository whose profile says `App type: mobile` is handled differently:
+
+| Skill             | For a mobile app                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `doctor`          | Also checks the Android SDK, Java, a connected device, Maestro and Xcode                                                           |
+| `onboard-project` | Writes the mobile profile lines: platforms, application ID, device check, UI flows                                                 |
+| `build-feature`   | Checks on an emulator or phone instead of a local URL, takes screenshots, and lists what only a person with a real phone can check |
+| `add-ci`          | Adds an `android` job that builds the app and runs the UI flows on an emulator                                                     |
+
+No skill signs for a store, submits an app or publishes an update.
 
 ## Infrastructure: what runs where
 

@@ -22,6 +22,8 @@ local URL to check by hand, the diagrams folder and the run-logs folder.
   first. Do not guess commands.
 - If the ticket key does not match the profile's project key, stop and ask.
 - Also follow every other rule in `CLAUDE.md`. Project rules win over this skill.
+- If the profile says `App type: mobile`, read [`mobile.md`](mobile.md) now and
+  follow it in steps 2, 4, 5 and 7: a phone app has no local URL to open.
 - Run the doctor quick check (`node <doctor skill dir>/doctor.mjs --json`) and
   stop with a short list if anything this run needs fails: write access with
   the active GitHub account, the profile, the tracker connector, and Docker,
@@ -95,6 +97,10 @@ Run every command the profile lists (test, typecheck, build, format, and for
 Temporal projects the workflow safety check and replay tests) and record the
 actual numbers. Fix failures you caused. If a failure exists on the base
 branch too, report it rather than hiding it.
+
+For a mobile app, check it on an emulator or a phone as [`mobile.md`](mobile.md)
+describes, instead of the next paragraph. With no device, the criteria are
+**not checked**; passing tests do not replace it.
 
 Then start the app with the profile's run command and check each acceptance
 criterion by hand in the running app, including a full reload where data must

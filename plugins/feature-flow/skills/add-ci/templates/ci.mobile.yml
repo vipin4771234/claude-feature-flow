@@ -63,10 +63,10 @@ jobs:
       - name: Dependency audit
         run: __DEPENDENCY_AUDIT__ # e.g. npm audit --omit=dev --audit-level=high
 
-  # Slow: builds the real app and runs the UI flows on an emulator. The build is
-  # signed with a public debug key, so it is for testing only, never for a store.
-  android:
-    name: android
+  # Slow: builds the real app. It is signed with a public debug key, so it is for
+  # testing only, never for a store.
+  android-build:
+    name: android-build
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -75,28 +75,55 @@ jobs:
         with:
           node-version-file: __NODE_VERSION_FILE__
           cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
       - name: Install
         run: __INSTALL__
       # Remove this step if android/ is committed to the repository.
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
+      # After the Android project exists: the cache needs its Gradle files.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
       - name: Build the app
         working-directory: android
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-app
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 7
+          if-no-files-found: error
+
+  # A separate job because the build and the emulator do not fit on one runner's
+  # disk. A failed flow can also be run again without building again.
+  android:
+    name: android
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MAESTRO_VERSION: __MAESTRO_VERSION__ # pin the latest release
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-app
       - name: Install Maestro
-        env:
-          MAESTRO_VERSION: __MAESTRO_VERSION__ # pin the latest release
         run: |
           curl -fsSL -o /tmp/maestro.zip "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
           unzip -q /tmp/maestro.zip -d "$HOME"
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
-      - name: Allow hardware acceleration for the emulator
+      - name: Make room and allow hardware acceleration for the emulator
         run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc
+          df -h /
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -106,17 +133,17 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          ram-size: 4096M
           disable-animations: true
+          # Each line runs in its own shell.
           script: |
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            maestro test .maestro
-      - name: Keep the app and the flow results
+            for i in 1 2 3 4 5 6; do adb install -r app-release.apk && exit 0; echo "Android is still starting, trying again"; sleep 15; done; exit 1
+            maestro test --test-output-dir=maestro-results .maestro || (adb logcat -d -t 400 '*:E' ReactNativeJS:V; exit 1)
+      - name: Keep the flow results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android
-          path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            ~/.maestro/tests
+          name: ui-flows
+          path: maestro-results
           retention-days: 7
           if-no-files-found: ignore

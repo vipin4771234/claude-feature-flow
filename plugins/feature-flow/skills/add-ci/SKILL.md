@@ -61,14 +61,15 @@ Rules:
 
 ### Mobile apps
 
-`ci.mobile.yml` has no `images` job. It adds `android`: build the app, start an
-emulator, install the app and run the `.maestro/` flows.
+`ci.mobile.yml` has no `images` job. It adds `android-build`, which builds the app,
+and `android`, which installs it on an emulator and runs the `.maestro/` flows.
+Keep them apart: together they fill the runner's disk.
 
-- It is **slow** and uses GitHub Actions minutes, which are limited on private
+- It is **slow** (an almost empty app took 27 minutes to build) and uses GitHub Actions minutes, which are limited on private
   repositories. Tell the person, and let them choose: every pull request
   (default), or only on the base branch and on demand (`workflow_dispatch`).
-- Without `.maestro/` flows, drop the Maestro and emulator steps, keep the
-  build, and say that nothing opens the app in CI.
+- Without `.maestro/` flows, drop the `android` job, keep
+  `android-build`, and say that nothing opens the app in CI.
 - The app is signed with a debug key. Store signing, store uploads and
   over-the-air updates are **not** part of this workflow.
 - iOS needs a macOS runner, which costs more. Add it only when asked, and say
@@ -103,7 +104,7 @@ OK and an admin account, the `gh api` call.
 In the same pull request:
 
 - add `- CI: GitHub Actions (.github/workflows/ci.yml): checks, security, images`
-  (`checks, security, android` for a mobile app)
+  (`checks, security, android-build, android` for a mobile app)
   to the Automation profile, and remove "No CI" from its known workarounds;
 - in `CLAUDE.md` rules, note that PRs must be green before review.
 

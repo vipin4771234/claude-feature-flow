@@ -253,7 +253,7 @@ A repository whose profile says `App type: mobile` is handled differently:
 | `doctor`          | Also checks the Android SDK, Java, a connected device, Maestro and Xcode                                                           |
 | `onboard-project` | Writes the mobile profile lines: platforms, application ID, device check, UI flows                                                 |
 | `build-feature`   | Checks on an emulator or phone instead of a local URL, takes screenshots, and lists what only a person with a real phone can check |
-| `add-ci`          | Adds an `android` job that builds the app and runs the UI flows on an emulator                                                     |
+| `add-ci`          | Adds jobs that build the app and run the UI flows on an emulator                                                                   |
 
 No skill signs for a store, submits an app or publishes an update.
 

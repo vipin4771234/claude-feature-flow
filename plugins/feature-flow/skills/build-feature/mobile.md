@@ -87,7 +87,7 @@ Add to the PR body: screenshots of each changed screen, the devices and system
 versions used, whether teammates must rebuild, and the criteria that still need
 a real phone.
 
-The `android` CI job takes much longer than `checks`. Wait for it before saying
+The `android-build` and `android` CI jobs take much longer than `checks`. Wait for it before saying
 the pull request is ready.
 
 ## Never without asking

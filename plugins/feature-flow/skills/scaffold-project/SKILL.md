@@ -116,7 +116,8 @@ A separate repository, because it builds and releases differently.
 2. Remove the demo screens and every component, hook, style and image only they
    use, and the `reset-project` script. Copy
    [`templates/mobile/`](templates/mobile/): one screen, a root layout, a test and
-   a UI flow. Rename `maestro/` to `.maestro/` and set `__APP_ID__` in it.
+   a UI flow. Rename `maestro/` to `.maestro/`, set `__APP_ID__` in it,
+   and add `maestro-results/` to `.gitignore`.
 3. In `app.json` set `name`, `slug`, `scheme`, `android.package` and
    `ios.bundleIdentifier`.
 4. Install with `npx expo install`, which picks versions that match the SDK
@@ -133,7 +134,7 @@ A separate repository, because it builds and releases differently.
    (`expo lint`, which writes its config on the first run), `build`
    (`expo export --platform android`), `format`, `format:check`, `e2e:build`
    (`expo run:android --variant release --no-bundler`), `e2e`
-   (`maestro test .maestro`). Add
+   (`maestro test --test-output-dir=maestro-results .maestro`). Add
    `"jest": { "preset": "jest-expo" }` to `package.json` and
    `"types": ["jest"]` to `compilerOptions` in `tsconfig.json`.
 6. Delete the generated `LICENSE`: it is Expo's, for their template. Leave the
